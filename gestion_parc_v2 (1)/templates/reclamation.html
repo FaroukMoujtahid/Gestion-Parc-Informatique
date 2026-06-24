@@ -1,0 +1,4 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="form-card"><h2 class="panel-title">📩 Réclamation</h2><p class="text-muted">Matériel concerné : <strong>{{ materiel.nomMateriel }}</strong></p><form method="post">{% csrf_token %}<label>Description du problème</label><textarea name="description" class="form-control" rows="5" required></textarea><button type="submit" class="btn btn-danger mt-3">Envoyer</button> <a href="{% url 'dashboard' %}" class="btn btn-secondary mt-3">Annuler</a></form></div>
+{% endblock %}

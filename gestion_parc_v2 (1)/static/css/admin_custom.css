@@ -1,0 +1,191 @@
+/* ============================================================
+   DJANGO ADMIN – Custom Design (photo bureau marron)
+   ============================================================ */
+:root {
+  --primary: #0f172a;
+  --secondary: #1e40af;
+  --accent: #0ea5e9;
+}
+
+/* ── Header bar ── */
+#header {
+  background: linear-gradient(120deg, #07111f 0%, #0f172a 55%, #1e3a5f 100%) !important;
+  box-shadow: 0 4px 20px rgba(15,23,42,.30) !important;
+  padding: 14px 20px !important;
+}
+
+#branding h1,
+#branding h1 a:link,
+#branding h1 a:visited {
+  color: #fff !important;
+  font-weight: 800 !important;
+  font-size: 22px !important;
+  letter-spacing: -.01em;
+}
+
+#user-tools a { color: #7dd3fc !important; }
+#user-tools a:hover { color: #fff !important; }
+
+/* ── Module titles ── */
+.module h2, .module caption, .inline-group h2 {
+  background: #0f172a !important;
+  color: #fff !important;
+  border-radius: 8px 8px 0 0 !important;
+  padding: 10px 14px !important;
+  font-weight: 700 !important;
+}
+
+/* ── Links ── */
+a:link, a:visited { color: #1e40af; }
+a:hover { color: #0ea5e9; }
+
+/* ── Buttons ── */
+.button,
+input[type=submit],
+input[type=button],
+.submit-row input,
+a.button {
+  background: #1e40af !important;
+  border-radius: 10px !important;
+  border: 0 !important;
+  font-weight: 700 !important;
+  padding: 9px 16px !important;
+  transition: filter .18s !important;
+}
+.button:hover,
+input[type=submit]:hover {
+  filter: brightness(1.15) !important;
+}
+.button.default,
+input[type=submit].default {
+  background: #16a34a !important;
+}
+.deletelink, .deletelink-box a {
+  background: #dc2626 !important;
+  border-radius: 10px !important;
+  padding: 8px 14px !important;
+}
+
+/* ── Login page with bureau marron photo ── */
+body.login {
+  background:
+    linear-gradient(135deg, rgba(15,23,42,.70) 0%, rgba(120,53,15,.35) 100%),
+    url('/static/img/admin-bg.jpg') center/cover fixed !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+}
+
+/* Override Django's default login content container */
+body.login #container {
+  background: transparent !important;
+  box-shadow: none !important;
+  max-width: 480px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+body.login #content-main {
+  background: transparent !important;
+}
+
+/* The actual login card */
+body.login #login-form,
+body.login .login-form {
+  background: transparent !important;
+}
+
+/* Wrap the entire login box */
+body.login #header + #content,
+body.login #content {
+  padding: 0 !important;
+}
+
+/* Custom login wrapper */
+body.login .auth-admin-card {
+  background: #fff;
+  border-radius: 0 0 24px 24px;
+  padding: 32px 36px 36px;
+}
+
+body.login .auth-admin-header {
+  background: linear-gradient(160deg, #07111f 0%, #0f172a 100%);
+  border-radius: 24px 24px 0 0;
+  padding: 32px 36px 28px;
+  text-align: center;
+  color: #fff;
+}
+
+body.login .auth-admin-logo {
+  width: 62px;
+  height: 62px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #d97706, #dc2626);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 14px;
+  font-size: 26px;
+  font-weight: 900;
+  box-shadow: 0 10px 28px rgba(217,119,6,.35);
+}
+
+body.login .auth-admin-title {
+  font-size: 22px;
+  font-weight: 900;
+  margin-bottom: 4px;
+}
+
+body.login .auth-admin-sub {
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+/* Style Django's actual form inputs inside login */
+body.login .form-row input[type=text],
+body.login .form-row input[type=password] {
+  border-radius: 10px !important;
+  border: 1.5px solid #e2e8f0 !important;
+  padding: 10px 14px !important;
+  font-size: 14px;
+  width: 100%;
+  background: #f8fafc;
+  transition: border-color .2s;
+}
+body.login .form-row input:focus {
+  border-color: #0ea5e9 !important;
+  box-shadow: 0 0 0 3px rgba(14,165,233,.15) !important;
+  outline: none;
+}
+body.login .form-row label {
+  font-weight: 700;
+  color: #334155;
+  font-size: 13px;
+}
+
+/* ── Hero banner on admin dashboard ── */
+.admin-hero {
+  margin: 18px 0 22px;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 14px 40px rgba(15,23,42,.18);
+  background:
+    linear-gradient(120deg, rgba(15,23,42,.75) 0%, rgba(120,53,15,.4) 100%),
+    url('/static/img/admin-bg.jpg') center/cover;
+  min-height: 170px;
+  display: flex;
+  align-items: flex-end;
+  padding: 24px;
+  color: #fff;
+}
+.admin-hero h2 { font-size: 28px; margin: 0; font-weight: 800; }
+.admin-hero p  { margin: 6px 0 0; color: #fed7aa; }
+
+.dashboard #content { max-width: 1200px; }
+
+/* ── Sidebar / nav ── */
+div#nav-sidebar .current-app .section:link,
+div#nav-sidebar .current-app .section:visited {
+  color: #7dd3fc !important;
+}

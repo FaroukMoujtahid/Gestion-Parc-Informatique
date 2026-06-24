@@ -1,0 +1,280 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<!-- ══════════════════════════════════════════════
+     ADMIN
+══════════════════════════════════════════════ -->
+
+<!-- ══════════════════════════════════════════════
+     UTILISATEUR
+══════════════════════════════════════════════ -->
+{% if role == 'Utilisateur' %}
+<section class="hero-card">
+  <h2 class="hero-title"><i class="fa fa-user-circle me-2"></i>Espace Utilisateur</h2>
+  <p class="hero-text">Consultez les matériels disponibles, envoyez vos demandes, suivez leur état, payez après validation et signalez une réclamation.</p>
+</section>
+
+<div class="module-grid">
+  <a href="{% url 'ajouter_besoin' %}" class="module-card">
+    <div class="module-icon">📝</div>
+    <div class="module-title">Exprimer un besoin</div>
+    <div class="module-desc">Envoyer un besoin au chef de département.</div>
+  </a>
+  <a href="{% url 'effectuer_paiement' %}" class="module-card">
+    <div class="module-icon">💳</div>
+    <div class="module-title">Paiements en attente</div>
+    <div class="module-desc">Finaliser le paiement des demandes validées.</div>
+  </a>
+</div>
+
+<div class="panel">
+  <div class="panel-header">
+    <h3 class="panel-title"><i class="fa fa-desktop me-2"></i>Matériels disponibles</h3>
+  </div>
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th>Nom</th><th>Type</th><th>État</th><th>Tarif / Jour</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for materiel in materiels %}
+        <tr>
+          <td>{{ materiel.nomMateriel }}</td>
+          <td>{{ materiel.typeMateriel }}</td>
+          <td><span class="badge-soft {% if materiel.etat == 'Disponible' %}badge-ok{% elif materiel.etat == 'En panne' %}badge-refuse{% else %}badge-info{% endif %}">{{ materiel.etat }}</span></td>
+          <td>{{ materiel.tarifJournalier }} DH</td>
+          <td>
+            {% if materiel.etat == 'Disponible' %}
+            <a href="{% url 'demander_materiel' materiel.id %}" class="btn btn-success btn-sm">
+              <i class="fa fa-plus"></i> Demander
+            </a>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center text-muted py-3">Aucun matériel.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-header">
+    <h3 class="panel-title"><i class="fa fa-clipboard-list me-2"></i>Mes demandes</h3>
+  </div>
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th>Matériel</th><th>Date</th><th>Durée</th><th>Statut</th><th>Paiement</th><th>Réclamation</th></tr></thead>
+      <tbody>
+        {% for demande in demandes %}
+        {% if demande.idUtilisateur == request.user %}
+        <tr>
+          <td>{{ demande.idMateriel }}</td>
+          <td>{{ demande.dateDemande }}</td>
+          <td>{{ demande.duree }} jours</td>
+          <td><span class="badge-soft {% if demande.statut == 'Validee' %}badge-ok{% elif demande.statut == 'Refusee' %}badge-refuse{% else %}badge-wait{% endif %}">{{ demande.statut }}</span></td>
+          <td>
+            {% if demande.statut == 'Validee' %}
+            <a href="{% url 'effectuer_paiement' %}" class="btn btn-primary btn-sm">
+              <i class="fa fa-credit-card"></i> Payer
+            </a>
+            {% endif %}
+          </td>
+          <td>
+            {% if demande.statut == 'Validee' and demande.idMateriel %}
+            <a href="{% url 'ajouter_reclamation' demande.idMateriel.id %}" class="btn btn-danger btn-sm">
+              <i class="fa fa-exclamation-circle"></i> Réclamer
+            </a>
+            {% endif %}
+          </td>
+        </tr>
+        {% endif %}
+        {% empty %}
+        <tr><td colspan="6" class="text-center text-muted py-3">Aucune demande.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-header">
+    <h3 class="panel-title"><i class="fa fa-credit-card me-2"></i>Mes paiements</h3>
+  </div>
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th>Montant</th><th>Statut</th><th>Date</th></tr></thead>
+      <tbody>
+        {% for paiement in paiements %}
+        {% if paiement.utilisateur == request.user %}
+        <tr>
+          <td>{{ paiement.montant }} DH</td>
+          <td><span class="badge-soft {% if paiement.statut == 'Paye' %}badge-ok{% else %}badge-wait{% endif %}">{{ paiement.statut }}</span></td>
+          <td>{{ paiement.datePaiement }}</td>
+        </tr>
+        {% endif %}
+        {% empty %}
+        <tr><td colspan="3" class="text-center text-muted py-3">Aucun paiement.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+
+<!-- ══════════════════════════════════════════════
+     CHEF DÉPARTEMENT — sans section paiement
+══════════════════════════════════════════════ -->
+{% if role == 'ChefDepartement' %}
+<section class="hero-card">
+  <h2 class="hero-title"><i class="fa fa-sitemap me-2"></i>Espace Chef de Département</h2>
+  <p class="hero-text">Validez ou refusez les demandes, gérez les affectations et consultez les besoins exprimés par les utilisateurs.</p>
+</section>
+
+<div class="panel">
+  <div class="panel-header">
+    <h3 class="panel-title"><i class="fa fa-clock me-2"></i>Demandes en attente</h3>
+  </div>
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th>Utilisateur</th><th>Matériel</th><th>Date</th><th>Durée</th><th>Statut</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for demande in demandes %}
+        <tr>
+          <td>{{ demande.idUtilisateur }}</td>
+          <td>{{ demande.idMateriel }}</td>
+          <td>{{ demande.dateDemande }}</td>
+          <td>{{ demande.duree }} jours</td>
+          <td><span class="badge-soft {% if demande.statut == 'Validee' %}badge-ok{% elif demande.statut == 'Refusee' %}badge-refuse{% else %}badge-wait{% endif %}">{{ demande.statut }}</span></td>
+          <td>
+            {% if demande.statut == 'En attente' %}
+            <a href="{% url 'valider_demande' demande.id %}" class="btn btn-success btn-sm me-1">
+              <i class="fa fa-check"></i> Valider
+            </a>
+            <a href="{% url 'refuser_demande' demande.id %}" class="btn btn-danger btn-sm">
+              <i class="fa fa-times"></i> Refuser
+            </a>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center text-muted py-3">Aucune demande.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-header">
+    <h3 class="panel-title"><i class="fa fa-link me-2"></i>Gestion des affectations</h3>
+  </div>
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th>N°</th><th>Utilisateur</th><th>Matériel</th><th>Date Affectation</th><th>Date Retour</th><th>Statut</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for a in affectations %}
+        <tr>
+          <td>{{ a.id }}</td>
+          <td>{{ a.idUtilisateur }}</td>
+          <td>{{ a.idMateriel }}</td>
+          <td>{{ a.dateAffectation }}</td>
+          <td>{{ a.dateRetour }}</td>
+          <td><span class="badge-soft badge-info">{{ a.statut }}</span></td>
+          <td>
+            <a href="{% url 'modifier_affectation' a.id %}" class="btn btn-warning btn-sm me-1">
+              <i class="fa fa-pen"></i> Modifier
+            </a>
+            <a href="{% url 'supprimer_affectation' a.id %}" class="btn btn-danger btn-sm">
+              <i class="fa fa-trash"></i> Supprimer
+            </a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center text-muted py-3">Aucune affectation.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-header">
+    <h3 class="panel-title"><i class="fa fa-file-pen me-2"></i>Besoins du département</h3>
+  </div>
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th>N° Besoin</th><th>Utilisateur</th><th>Date</th><th>Description</th></tr></thead>
+      <tbody>
+        {% for besoin in besoins %}
+        <tr>
+          <td>Besoin N°{{ besoin.id }}</td>
+          <td>{{ besoin.utilisateur.username }}</td>
+          <td>{{ besoin.dateCreation }}</td>
+          <td>{{ besoin.description }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="text-center text-muted py-3">Aucun besoin.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+
+<!-- ══════════════════════════════════════════════
+     TECHNICIEN — uniquement modification d'état
+══════════════════════════════════════════════ -->
+{% if role == 'Technicien' %}
+<section class="hero-card">
+  <h2 class="hero-title"><i class="fa fa-screwdriver-wrench me-2"></i>Espace Technicien</h2>
+  <p class="hero-text">Consultez les matériels du parc et mettez à jour leur état en cas de panne ou de remise en service.</p>
+</section>
+
+<div class="stat-grid" style="grid-template-columns: repeat(2, minmax(0,1fr)); max-width: 500px;">
+  <div class="stat-card">
+    <div class="stat-icon">✅</div>
+    <div class="stat-value">{{ materiels|length }}</div>
+    <div class="stat-label">Matériels total</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">🔧</div>
+    <div class="stat-value">{{ nombre_pannes }}</div>
+    <div class="stat-label">En panne</div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-header">
+    <h3 class="panel-title"><i class="fa fa-desktop me-2"></i>Matériels — Modification d'état</h3>
+  </div>
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th>Nom</th><th>Type</th><th>État actuel</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for materiel in materiels %}
+        <tr>
+          <td><strong>{{ materiel.nomMateriel }}</strong></td>
+          <td>{{ materiel.typeMateriel }}</td>
+          <td>
+            <span class="badge-soft {% if materiel.etat == 'Disponible' %}badge-ok{% elif materiel.etat == 'En panne' %}badge-refuse{% else %}badge-info{% endif %}">
+              {{ materiel.etat }}
+            </span>
+          </td>
+          <td>
+            <a href="{% url 'modifier_etat' materiel.id %}" class="btn btn-warning btn-sm">
+              <i class="fa fa-pen-to-square"></i> Modifier l'état
+            </a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="text-center text-muted py-3">Aucun matériel disponible.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

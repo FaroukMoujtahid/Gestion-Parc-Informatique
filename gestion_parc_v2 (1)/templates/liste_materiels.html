@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="hero-card"><h2 class="hero-title">Gestion des matériels</h2><p class="hero-text">Consultez, ajoutez, modifiez ou supprimez les équipements du parc informatique.</p></section>
+<div class="panel">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="panel-title mb-0">💻 Liste des matériels</h3>
+        {% if request.user.profil.role == 'Admin' %}
+        <a href="{% url 'ajouter_materiel' %}" class="btn btn-primary">+ Ajouter Matériel</a>
+        {% endif %}
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead><tr><th>ID</th><th>Nom</th><th>Type</th><th>État</th><th>Tarif / Jour</th><th>Actions</th></tr></thead>
+            <tbody>{% for materiel in materiels %}<tr><td>{{ materiel.id }}</td><td>{{ materiel.nomMateriel }}</td><td>{{ materiel.typeMateriel }}</td><td><span class="badge-soft {% if materiel.etat == 'Disponible' %}badge-ok{% elif materiel.etat == 'En panne' %}badge-refuse{% else %}badge-info{% endif %}">{{ materiel.etat }}</span></td><td>{{ materiel.tarifJournalier }} DH</td><td><a href="{% url 'modifier_materiel' materiel.id %}" class="btn btn-warning btn-sm">Modifier</a> <a href="{% url 'supprimer_materiel' materiel.id %}" class="btn btn-danger btn-sm">Supprimer</a></td></tr>{% empty %}<tr><td colspan="6" class="text-center text-muted">Aucun matériel.</td></tr>{% endfor %}</tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
